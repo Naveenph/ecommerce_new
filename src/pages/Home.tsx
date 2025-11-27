@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import Header from "@/components/Header";
 import AuthModal from "@/components/AuthModal";
 import ProductCard from "@/components/ProductCard";
-import { products } from "@/data/products";
+import RecommendedProducts from "@/components/RecommendedProducts";
+import { useProducts } from "@/context/ProductContext";
 import { ArrowRight, Package, ShieldCheck, TruckIcon, ChevronLeft, ChevronRight } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
@@ -20,8 +21,31 @@ const bannerImages = [
 const Home = () => {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const { isAuthenticated } = useAuth();
+  const { products } = useProducts();
   const [currentBannerIndex, setCurrentBannerIndex] = useState(0);
   const featuredProducts = products.slice(0, 4);
+
+  const [timeLeft, setTimeLeft] = useState({
+    hours: 8,
+    minutes: 45,
+    seconds: 12
+  });
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTimeLeft(prev => {
+        if (prev.seconds > 0) {
+          return { ...prev, seconds: prev.seconds - 1 };
+        } else if (prev.minutes > 0) {
+          return { ...prev, minutes: prev.minutes - 1, seconds: 59 };
+        } else if (prev.hours > 0) {
+          return { ...prev, hours: prev.hours - 1, minutes: 59, seconds: 59 };
+        }
+        return prev;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     // Show auth modal only if user is not authenticated
@@ -51,7 +75,7 @@ const Home = () => {
     <div className="min-h-screen bg-background">
       <Header />
       <AuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} />
-      
+
       {/* Hero Section with Image Carousel */}
       <section className="relative bg-gradient-hero overflow-hidden">
         <div className="relative h-96 md:h-[500px]">
@@ -59,9 +83,8 @@ const Home = () => {
           {bannerImages.map((image, index) => (
             <div
               key={index}
-              className={`absolute inset-0 transition-opacity duration-1000 ${
-                index === currentBannerIndex ? "opacity-100" : "opacity-0"
-              }`}
+              className={`absolute inset-0 transition-opacity duration-1000 ${index === currentBannerIndex ? "opacity-100" : "opacity-0"
+                }`}
             >
               <img
                 src={image}
@@ -112,12 +135,98 @@ const Home = () => {
               <button
                 key={index}
                 onClick={() => setCurrentBannerIndex(index)}
-                className={`w-2 h-2 rounded-full transition-all ${
-                  index === currentBannerIndex ? "bg-white w-8" : "bg-white/50"
-                }`}
+                className={`w-2 h-2 rounded-full transition-all ${index === currentBannerIndex ? "bg-white w-8" : "bg-white/50"
+                  }`}
                 aria-label={`Go to slide ${index + 1}`}
               />
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Products */}
+      <section className="py-16 px-4">
+        <div className="container mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">
+              Featured Products
+            </h2>
+            <p className="text-muted-foreground">
+              Check out our most popular items
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {featuredProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+          <div className="text-center mt-12">
+            <Link to="/products">
+              <Button variant="outline" size="lg">
+                View All Products
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ML-Powered Recommendations */}
+      <RecommendedProducts limit={8} />
+
+      {/* Deal of the Day */}
+      <section className="py-16 px-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white overflow-hidden relative">
+        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
+        <div className="container mx-auto relative z-10">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-8">
+            <div className="flex-1 text-center md:text-left">
+              <span className="inline-block px-4 py-1 rounded-full bg-white/20 text-sm font-medium mb-4 backdrop-blur-sm border border-white/30">
+                Limited Time Offer
+              </span>
+              <h2 className="text-4xl md:text-5xl font-bold mb-4 leading-tight">
+                Deal of the Day
+              </h2>
+              <p className="text-xl text-indigo-100 mb-8 max-w-lg">
+                Get <span className="font-bold text-yellow-300">50% OFF</span> on our premium noise-cancelling headphones. Don't miss out!
+              </p>
+              <div className="flex gap-4 justify-center md:justify-start">
+                <div className="bg-white/10 backdrop-blur-md rounded-lg p-4 min-w-[80px] border border-white/20">
+                  <div className="text-3xl font-bold">{timeLeft.hours.toString().padStart(2, '0')}</div>
+                  <div className="text-xs uppercase tracking-wider mt-1 opacity-80">Hours</div>
+                </div>
+                <div className="bg-white/10 backdrop-blur-md rounded-lg p-4 min-w-[80px] border border-white/20">
+                  <div className="text-3xl font-bold">{timeLeft.minutes.toString().padStart(2, '0')}</div>
+                  <div className="text-xs uppercase tracking-wider mt-1 opacity-80">Mins</div>
+                </div>
+                <div className="bg-white/10 backdrop-blur-md rounded-lg p-4 min-w-[80px] border border-white/20">
+                  <div className="text-3xl font-bold">{timeLeft.seconds.toString().padStart(2, '0')}</div>
+                  <div className="text-xs uppercase tracking-wider mt-1 opacity-80">Secs</div>
+                </div>
+              </div>
+              <div className="mt-8">
+                <Link to="/products">
+                  <Button size="lg" className="bg-white text-indigo-600 hover:bg-indigo-50 font-bold text-lg px-8 h-12">
+                    Grab Deal Now
+                  </Button>
+                </Link>
+              </div>
+            </div>
+            <div className="flex-1 flex justify-center md:justify-end relative">
+              <div className="relative w-full max-w-md aspect-square">
+                <div className="absolute inset-0 bg-white/20 rounded-full blur-3xl transform scale-90"></div>
+                <img
+                  src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&h=600&fit=crop"
+                  alt="Deal Product"
+                  className="relative z-10 w-full h-full object-contain drop-shadow-2xl transform hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute -top-4 -right-4 bg-yellow-400 text-black font-bold w-24 h-24 rounded-full flex items-center justify-center transform rotate-12 shadow-lg z-20 border-4 border-white">
+                  <div className="text-center leading-tight">
+                    <div className="text-sm">SAVE</div>
+                    <div className="text-2xl">50%</div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -151,30 +260,75 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Featured Products */}
-      <section className="py-16 px-4">
+      {/* Testimonials */}
+      <section className="py-16 px-4 bg-slate-50">
         <div className="container mx-auto">
           <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">
-              Featured Products
-            </h2>
-            <p className="text-muted-foreground">
-              Check out our most popular items
-            </p>
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">What Our Customers Say</h2>
+            <p className="text-muted-foreground">Read trusted reviews from our happy customers</p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {featuredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {[
+              {
+                name: "Sarah Johnson",
+                role: "Fashion Enthusiast",
+                image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop",
+                text: "I absolutely love the quality of the clothes! The delivery was super fast, and the packaging was eco-friendly. Highly recommended!"
+              },
+              {
+                name: "Michael Chen",
+                role: "Tech Geek",
+                image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop",
+                text: "The electronics selection is amazing. I bought a pair of headphones and they are perfect. Great prices too!"
+              },
+              {
+                name: "Emily Davis",
+                role: "Home Decorator",
+                image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop",
+                text: "Found the perfect rug for my living room. The customer support team was very helpful in answering my questions."
+              }
+            ].map((testimonial, index) => (
+              <div key={index} className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                <div className="flex items-center gap-4 mb-4">
+                  <img src={testimonial.image} alt={testimonial.name} className="w-12 h-12 rounded-full object-cover" />
+                  <div>
+                    <h4 className="font-semibold">{testimonial.name}</h4>
+                    <p className="text-sm text-muted-foreground">{testimonial.role}</p>
+                  </div>
+                </div>
+                <p className="text-gray-600 italic">"{testimonial.text}"</p>
+                <div className="flex gap-1 mt-4 text-yellow-400">
+                  {[...Array(5)].map((_, i) => (
+                    <svg key={i} className="w-4 h-4 fill-current" viewBox="0 0 20 20">
+                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                    </svg>
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
-          <div className="text-center mt-12">
-            <Link to="/products">
-              <Button variant="outline" size="lg">
-                View All Products
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-            </Link>
+        </div>
+      </section>
+
+      {/* Newsletter */}
+      <section className="py-16 px-4 bg-indigo-900 text-white relative overflow-hidden">
+        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-20"></div>
+        <div className="container mx-auto relative z-10 text-center max-w-2xl">
+          <h2 className="text-3xl md:text-4xl font-bold mb-4">Subscribe to our Newsletter</h2>
+          <p className="text-indigo-200 mb-8">Get the latest updates, exclusive offers, and 10% off your first order!</p>
+          <div className="flex flex-col sm:flex-row gap-4">
+            <input
+              type="email"
+              placeholder="Enter your email address"
+              className="flex-1 px-6 py-3 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+            />
+            <Button size="lg" className="bg-yellow-400 text-indigo-900 hover:bg-yellow-300 font-bold px-8">
+              Subscribe
+            </Button>
           </div>
+          <p className="text-xs text-indigo-300 mt-4">
+            By subscribing, you agree to our Terms & Conditions and Privacy Policy.
+          </p>
         </div>
       </section>
 
@@ -228,36 +382,36 @@ const Home = () => {
             <div className="pt-8 border-t border-gray-700 mt-8">
               <p className="text-gray-400 mb-6">Learn more about our policies:</p>
               <div className="flex flex-col md:flex-row gap-4 flex-wrap justify-center md:justify-start">
-                <a 
-                  href="/policy/privacy" 
-                  target="_blank" 
+                <a
+                  href="/policy/privacy"
+                  target="_blank"
                   rel="noopener noreferrer"
                   className="text-blue-400 hover:text-blue-300 underline transition-colors"
                 >
                   Privacy Policy
                 </a>
                 <span className="text-gray-500 hidden md:inline">•</span>
-                <a 
-                  href="/policy/terms" 
-                  target="_blank" 
+                <a
+                  href="/policy/terms"
+                  target="_blank"
                   rel="noopener noreferrer"
                   className="text-blue-400 hover:text-blue-300 underline transition-colors"
                 >
                   Terms & Conditions
                 </a>
                 <span className="text-gray-500 hidden md:inline">•</span>
-                <a 
-                  href="/policy/refund" 
-                  target="_blank" 
+                <a
+                  href="/policy/refund"
+                  target="_blank"
                   rel="noopener noreferrer"
                   className="text-blue-400 hover:text-blue-300 underline transition-colors"
                 >
                   Return & Refund Policy
                 </a>
                 <span className="text-gray-500 hidden md:inline">•</span>
-                <a 
-                  href="/policy/shipping" 
-                  target="_blank" 
+                <a
+                  href="/policy/shipping"
+                  target="_blank"
                   rel="noopener noreferrer"
                   className="text-blue-400 hover:text-blue-300 underline transition-colors"
                 >

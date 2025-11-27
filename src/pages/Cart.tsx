@@ -46,11 +46,11 @@ const Cart = () => {
             <Card className="sticky top-24">
               <CardContent className="p-6">
                 <h2 className="text-xl font-bold mb-4">Order Summary</h2>
-                
+
                 <div className="space-y-3 mb-6">
                   <div className="flex justify-between text-muted-foreground">
                     <span>Subtotal</span>
-                    <span>${cartTotal.toFixed(2)}</span>
+                    <span>₹{cartTotal.toLocaleString('en-IN')}</span>
                   </div>
                   <div className="flex justify-between text-muted-foreground">
                     <span>Shipping</span>
@@ -58,7 +58,7 @@ const Cart = () => {
                   </div>
                   <div className="border-t pt-3 flex justify-between text-lg font-bold">
                     <span>Total</span>
-                    <span className="text-primary">${cartTotal.toFixed(2)}</span>
+                    <span className="text-primary">₹{cartTotal.toLocaleString('en-IN')}</span>
                   </div>
                 </div>
 
@@ -67,7 +67,7 @@ const Cart = () => {
                     Proceed to Checkout
                   </Button>
                 </Link>
-                
+
                 <Link to="/products">
                   <Button variant="outline" size="lg" className="w-full mt-3">
                     Continue Shopping

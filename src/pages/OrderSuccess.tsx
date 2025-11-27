@@ -26,11 +26,11 @@ const OrderSuccess = () => {
             <div className="inline-flex items-center justify-center h-20 w-20 rounded-full bg-success/10 mb-6">
               <CheckCircle className="h-12 w-12 text-success" />
             </div>
-            
+
             <h1 className="text-3xl font-bold mb-4">Order Placed Successfully!</h1>
-            
+
             <p className="text-muted-foreground mb-8">
-              Thank you for your order. We'll send you a confirmation email shortly.
+              Your order is currently <strong>Pending Approval</strong> by the seller. You will receive a notification once it is accepted.
             </p>
 
             <div className="bg-muted/50 rounded-lg p-6 mb-8">
@@ -42,7 +42,7 @@ const OrderSuccess = () => {
                 <div className="flex justify-between items-center">
                   <span className="text-muted-foreground">Total Amount:</span>
                   <span className="text-2xl font-bold text-primary">
-                    ${total}
+                    ₹{total}
                   </span>
                 </div>
               </div>
