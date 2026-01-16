@@ -89,3 +89,17 @@ export interface UserPreferences {
   purchasedProducts: string[];
   lastUpdated: Date;
 }
+
+// Performance Benchmark types
+export interface PerformanceMetric {
+  operation: string;
+  averageTime: number;
+  minTime: number;
+  maxTime: number;
+  samples: number;
+}
+
+export interface BenchmarkResults {
+  timestamp: Date;
+  metrics: PerformanceMetric[];
+}

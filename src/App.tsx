@@ -25,6 +25,7 @@ import AdminPricing from "./pages/AdminPricing";
 import ProductDetails from "./pages/ProductDetails";
 import MLAnalytics from "./pages/MLAnalytics";
 import ProtectedRoute from "./components/ProtectedRoute";
+import PerformanceDashboard from "./components/PerformanceDashboard";
 import OrderHistory from "./pages/OrderHistory";
 
 const queryClient = new QueryClient();
@@ -82,6 +83,14 @@ const App = () => (
                             element={
                               <ProtectedRoute allowedRoles={['seller']}>
                                 <AdminPricing />
+                              </ProtectedRoute>
+                            }
+                          />
+                          <Route
+                            path="/admin/performance"
+                            element={
+                              <ProtectedRoute allowedRoles={['seller']}>
+                                <PerformanceDashboard />
                               </ProtectedRoute>
                             }
                           />

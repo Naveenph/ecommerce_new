@@ -665,8 +665,8 @@ const AdminPricing = () => {
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${order.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-                                                            order.status === 'accepted' || order.status === 'success' ? 'bg-green-100 text-green-800' :
-                                                                'bg-red-100 text-red-800'
+                                                        order.status === 'accepted' ? 'bg-green-100 text-green-800' :
+                                                            'bg-red-100 text-red-800'
                                                         }`}>
                                                         {order.status.toUpperCase()}
                                                     </span>
